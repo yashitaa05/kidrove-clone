@@ -1,11 +1,14 @@
-/**
- * WorkshopDetails Section — 5 info cards displaying key workshop
- * attributes in a responsive grid with glass morphism styling.
- */
+ import {
+  FaChild,
+  FaCalendarAlt,
+  FaLaptop,
+  FaMoneyBillWave,
+  FaRocket,
+} from 'react-icons/fa'
 
 const details = [
   {
-    icon: '👦',
+    icon: FaChild,
     label: 'Age Group',
     value: '8 – 14 Years',
     color: '#F59E0B',
@@ -13,7 +16,7 @@ const details = [
     border: 'rgba(245,158,11,0.3)',
   },
   {
-    icon: '📅',
+    icon: FaCalendarAlt,
     label: 'Duration',
     value: '4 Weeks',
     color: '#06B6D4',
@@ -21,7 +24,7 @@ const details = [
     border: 'rgba(6,182,212,0.3)',
   },
   {
-    icon: '💻',
+    icon: FaLaptop,
     label: 'Mode',
     value: 'Online (Live)',
     color: '#10B981',
@@ -29,7 +32,7 @@ const details = [
     border: 'rgba(16,185,129,0.3)',
   },
   {
-    icon: '💰',
+    icon: FaMoneyBillWave,
     label: 'Workshop Fee',
     value: '₹2,999',
     color: '#EC4899',
@@ -37,7 +40,7 @@ const details = [
     border: 'rgba(236,72,153,0.3)',
   },
   {
-    icon: '🚀',
+    icon: FaRocket,
     label: 'Start Date',
     value: '15 July 2026',
     color: '#7C3AED',
@@ -85,62 +88,65 @@ export default function WorkshopDetails() {
             gap: 24,
           }}
         >
-          {details.map((d) => (
-            <div
-              key={d.label}
-              className="glass-card"
-              style={{
-                padding: '36px 24px',
-                textAlign: 'center',
-                background: d.gradient,
-                borderColor: d.border,
-              }}
-            >
-              {/* Icon Circle */}
+          {details.map((d) => {
+            const Icon = d.icon
+            return (
               <div
+                key={d.label}
+                className="glass-card"
                 style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: '50%',
-                  background: `rgba(0,0,0,0.3)`,
-                  border: `2px solid ${d.border}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 32,
-                  margin: '0 auto 20px',
+                  padding: '36px 24px',
+                  textAlign: 'center',
+                  background: d.gradient,
+                  borderColor: d.border,
                 }}
               >
-                {d.icon}
+                {/* Icon Circle */}
+                <div
+                  style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: '50%',
+                    background: `rgba(0,0,0,0.3)`,
+                    border: `2px solid ${d.border}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 32,
+                    margin: '0 auto 20px',
+                  }}
+                >
+                  <Icon size={28} color={d.color} />
+                </div>
+
+                {/* Label */}
+                <p
+                  style={{
+                    color: d.color,
+                    fontWeight: 700,
+                    fontSize: '0.8rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
+                    marginBottom: 8,
+                  }}
+                >
+                  {d.label}
+                </p>
+
+                {/* Value */}
+                <p
+                  style={{
+                    color: '#fff',
+                    fontWeight: 900,
+                    fontSize: '1.4rem',
+                    fontFamily: 'Nunito, sans-serif',
+                  }}
+                >
+                  {d.value}
+                </p>
               </div>
-
-              {/* Label */}
-              <p
-                style={{
-                  color: d.color,
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.1em',
-                  marginBottom: 8,
-                }}
-              >
-                {d.label}
-              </p>
-
-              {/* Value */}
-              <p
-                style={{
-                  color: '#fff',
-                  fontWeight: 900,
-                  fontSize: '1.4rem',
-                  fontFamily: 'Nunito, sans-serif',
-                }}
-              >
-                {d.value}
-              </p>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

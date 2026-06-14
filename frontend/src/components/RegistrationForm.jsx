@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FaRegSmile, FaRocket, FaGraduationCap, FaUser, FaEnvelope, FaPhoneAlt } from 'react-icons/fa'
 
 const initialForm = { name: '', email: '', phone: '' }
 const initialErrors = { name: '', email: '', phone: '' }
@@ -112,7 +113,7 @@ export default function RegistrationForm() {
             className="glass-card animate-bounce-in"
             style={{ padding: '60px 40px' }}
           >
-            <div style={{ fontSize: 80, marginBottom: 24, animation: 'float 2s ease-in-out infinite' }}>🎉</div>
+            <div style={{ fontSize: 80, marginBottom: 24, animation: 'float 2s ease-in-out infinite' }}><FaRegSmile /></div>
             <h2
               style={{
                 fontFamily: 'Nunito, sans-serif',
@@ -193,7 +194,7 @@ export default function RegistrationForm() {
               <p style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 900, fontFamily: 'Nunito' }}>₹2,999</p>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <p style={{ color: '#6ee7b7', fontSize: '0.85rem', fontWeight: 700 }}>🚀 Starts 15 July 2026</p>
+              <p style={{ color: '#6ee7b7', fontSize: '0.85rem', fontWeight: 700 }}><FaRocket /> Starts 15 July 2026</p>
               <p style={{ color: '#a5b4fc', fontSize: '0.8rem' }}>4 Weeks · Online · Ages 8–14</p>
             </div>
           </div>
@@ -222,7 +223,7 @@ export default function RegistrationForm() {
               name="name"
               type="text"
               placeholder="enter your name"
-              icon="👤"
+              icon={FaUser}
               value={form.name}
               error={errors.name}
               onChange={handleChange}
@@ -235,7 +236,7 @@ export default function RegistrationForm() {
               name="email"
               type="email"
               placeholder="e.g. parent@example.com"
-              icon="📧"
+              icon={FaEnvelope}
               value={form.email}
               error={errors.email}
               onChange={handleChange}
@@ -248,7 +249,7 @@ export default function RegistrationForm() {
               name="phone"
               type="tel"
               placeholder="enter your mobile number"
-              icon="📱"
+              icon={FaPhoneAlt}
               value={form.phone}
               error={errors.phone}
               onChange={handleChange}
@@ -278,7 +279,7 @@ export default function RegistrationForm() {
                   <span>Submitting...</span>
                 </>
               ) : (
-                <span>🎓 Submit Enquiry</span>
+                <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><FaGraduationCap /> Submit Enquiry</span>
               )}
             </button>
 
@@ -318,7 +319,10 @@ function Field({ id, label, name, type, placeholder, icon, value, error, onChang
             pointerEvents: 'none',
           }}
         >
-          {icon}
+          {(() => {
+            const Icon = icon
+            return <Icon size={16} color="#a78bfa" />
+          })()}
         </span>
         <input
           id={id}

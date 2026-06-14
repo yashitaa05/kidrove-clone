@@ -1,46 +1,44 @@
-/**
- * LearningOutcomes Section — animated cards showcasing 6 key skills
- * students gain from the AI & Robotics Workshop.
- */
+
+import { FaBrain, FaCog, FaLightbulb, FaSearch, FaTools, FaUsers, FaBullseye } from 'react-icons/fa'
 
 const outcomes = [
   {
-    icon: '🧠',
+    icon: FaBrain,
     title: 'Introduction to AI Concepts',
     desc: 'Understand how artificial intelligence works — from basic rules to real-world neural network principles in a fun, interactive way.',
     color: '#7C3AED',
     glow: 'rgba(124,58,237,0.35)',
   },
   {
-    icon: '⚙️',
+    icon: FaCog,
     title: 'Robotics Fundamentals',
     desc: 'Learn how robots sense their environment, make decisions, and execute actions through hands-on simulation projects.',
     color: '#06B6D4',
     glow: 'rgba(6,182,212,0.35)',
   },
   {
-    icon: '🔍',
+    icon: FaSearch,
     title: 'Problem-Solving Skills',
     desc: 'Develop a systematic approach to breaking down complex challenges into manageable steps using computational thinking.',
     color: '#F59E0B',
     glow: 'rgba(245,158,11,0.35)',
   },
   {
-    icon: '🏗️',
+    icon: FaTools,
     title: 'Building Simple AI Projects',
     desc: 'Bring ideas to life! Students will build mini-projects like chatbots, image classifiers, and simple autonomous bots.',
     color: '#EC4899',
     glow: 'rgba(236,72,153,0.35)',
   },
   {
-    icon: '💡',
+    icon: FaLightbulb,
     title: 'Logical Thinking & Creativity',
     desc: 'Sharpen analytical reasoning while nurturing creativity — the two superpowers every future tech leader needs.',
     color: '#10B981',
     glow: 'rgba(16,185,129,0.35)',
   },
   {
-    icon: '🤝',
+    icon: FaUsers,
     title: 'Team Collaboration',
     desc: 'Work in virtual teams, communicate ideas clearly, and learn the power of collaborative problem-solving just like real engineers.',
     color: '#F97316',
@@ -90,7 +88,7 @@ export default function LearningOutcomes() {
           What You'll Learn
         </p>
         <h2 className="section-title shimmer-text">
-          Learning Outcomes 🎯
+          <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><FaBullseye /> Learning Outcomes</span>
         </h2>
         <p className="section-subtitle">
           Six powerful skills that set our graduates apart
@@ -142,7 +140,10 @@ function OutcomeCard({ outcome, index }) {
           boxShadow: `0 0 20px ${outcome.glow}`,
         }}
       >
-        {outcome.icon}
+        {(() => {
+          const Icon = outcome.icon
+          return <Icon size={28} color={outcome.color} />
+        })()}
       </div>
 
       <div>

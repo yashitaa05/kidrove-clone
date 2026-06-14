@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FaChevronDown, FaEnvelope, FaQuestionCircle } from 'react-icons/fa'
 
 const faqs = [
   {
@@ -62,7 +63,7 @@ export default function FAQ() {
           Got Questions?
         </p>
         <h2 className="section-title" style={{ color: '#fff' }}>
-          Frequently Asked Questions 🙋
+          <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center' }}><FaQuestionCircle /> Frequently Asked Questions</span>
         </h2>
         <p className="section-subtitle">
           Everything parents and students want to know
@@ -149,7 +150,7 @@ export default function FAQ() {
                       flexShrink: 0,
                     }}
                   >
-                    ⌄
+                    <FaChevronDown />
                   </span>
                 </button>
 
@@ -185,7 +186,7 @@ export default function FAQ() {
           <p style={{ color: '#a78bfa', marginBottom: 20, fontWeight: 600 }}>
             Still have questions? We&apos;d love to hear from you!
           </p>
-          <a
+            <a
             href="mailto:hello@roboaikids.com"
             style={{
               display: 'inline-flex',
@@ -209,8 +210,8 @@ export default function FAQ() {
               e.currentTarget.style.background = 'rgba(124,58,237,0.15)'
               e.currentTarget.style.borderColor = 'rgba(124,58,237,0.4)'
             }}
-          >
-            📧 Contact Us
+            >
+            <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><FaEnvelope /> Contact Us</span>
           </a>
         </div>
       </div>

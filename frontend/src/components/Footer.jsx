@@ -9,6 +9,9 @@ import {
   FaPhoneAlt,
   FaMapMarkerAlt,
   FaClock,
+  FaRobot,
+  FaHeart,
+  FaArrowRight,
 } from 'react-icons/fa'
 
 const socialLinks = [
@@ -69,7 +72,7 @@ export default function Footer() {
                   fontSize: 22,
                 }}
               >
-                🤖
+                <FaRobot color="#fff" />
               </div>
               <span
                 style={{
@@ -169,7 +172,7 @@ export default function Footer() {
                       e.currentTarget.style.gap = '8px'
                     }}
                   >
-                    <span style={{ color: '#7C3AED' }}>→</span> {l.label}
+                    <FaArrowRight style={{ color: '#7C3AED' }} /> {l.label}
                   </a>
                 </li>
               ))}
@@ -249,7 +252,7 @@ export default function Footer() {
           }}
         >
           <p style={{ color: '#6b7280', fontSize: '0.85rem' }}>
-            © {year} RoboAI Kids. All rights reserved. Made with 💜 in India.
+            © {year} RoboAI Kids. All rights reserved. Made with <FaHeart color="#EC4899" /> in India.
           </p>
           <div style={{ display: 'flex', gap: 24 }}>
             {['Privacy Policy', 'Terms of Service', 'Refund Policy'].map((t) => (

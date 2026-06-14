@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 
-/**
- * Navbar — sticky top bar with logo and smooth-scroll nav links.
- */
+import React from 'react'
+import { FaRobot, FaRocket } from 'react-icons/fa'
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -60,7 +60,7 @@ export default function Navbar() {
               fontSize: 20,
             }}
           >
-            🤖
+            <FaRobot color="#fff" />
           </div>
           <span
             style={{
@@ -117,7 +117,7 @@ export default function Navbar() {
                 animation: 'none',
               }}
             >
-              <span>Enroll Now 🚀</span>
+              <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>Enroll Now <FaRocket /></span>
             </a>
           </li>
         </ul>
