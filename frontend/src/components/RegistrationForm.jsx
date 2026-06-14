@@ -1,8 +1,58 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { FaRegSmile, FaRocket, FaGraduationCap, FaUser, FaEnvelope, FaPhoneAlt } from 'react-icons/fa'
 
 const initialForm = { name: '', email: '', phone: '' }
 const initialErrors = { name: '', email: '', phone: '' }
+
+function getDigits(value) {
+  return value.split('').filter((char) => char >= '0' && char <= '9').join('')
+}
+
+function isEmailValid(value) {
+  const email = value.trim()
+  if (!email) return false
+
+  const atIndex = email.indexOf('@')
+  if (atIndex <= 0) return false
+  if (email.indexOf('@', atIndex + 1) !== -1) return false
+  if (email.includes(' ')) return false
+
+  const domain = email.slice(atIndex + 1)
+  const dotIndex = domain.indexOf('.')
+  if (dotIndex <= 0) return false
+  if (dotIndex >= domain.length - 1) return false
+
+  return true
+}
+
+function isPhoneValid(value) {
+  const digits = getDigits(value)
+  return digits.length === 10 && digits[0] >= '6' && digits[0] <= '9'
+}
+
+function validateForm(form) {
+  const errors = { name: '', email: '', phone: '' }
+
+  if (!form.name.trim()) {
+    errors.name = 'Full name is required.'
+  } else if (form.name.trim().length < 2) {
+    errors.name = 'Name must be at least 2 characters.'
+  }
+
+  if (!form.email.trim()) {
+    errors.email = 'Email address is required.'
+  } else if (!isEmailValid(form.email)) {
+    errors.email = 'Please enter a valid email address.'
+  }
+
+  if (!form.phone.trim()) {
+    errors.phone = 'Phone number is required.'
+  } else if (!isPhoneValid(form.phone)) {
+    errors.phone = 'Enter a valid 10-digit Indian mobile number.'
+  }
+
+  return errors
+}
 
 export default function RegistrationForm() {
   const [form, setForm] = useState(initialForm)
@@ -11,75 +61,28 @@ export default function RegistrationForm() {
   const [success, setSuccess] = useState(false)
   const [apiError, setApiError] = useState('')
 
-  function validate() {
-    const newErrors = { name: '', email: '', phone: '' }
-    let valid = true
- 
-    if (!form.name.trim()) {
-      newErrors.name = 'Full name is required.'
-      valid = false
-    } else if (form.name.trim().length < 2) {
-      newErrors.name = 'Name must be at least 2 characters.'
-      valid = false
-    }
- 
-    if (!form.email.trim()) {
-      newErrors.email = 'Email address is required.'
-      valid = false
-    } else {
-      const email = form.email.trim()
-      const atIndex = email.indexOf('@')
-      const atLastIndex = email.lastIndexOf('@')
-      const domain = atIndex >= 0 ? email.slice(atIndex + 1) : ''
-      const dotIndex = domain.indexOf('.')
-      const invalidEmail =
-        atIndex <= 0 ||
-        atIndex !== atLastIndex ||
-        !domain ||
-        dotIndex <= 0 ||
-        dotIndex === domain.length - 1 ||
-        email.includes(' ')
-
-      if (invalidEmail) {
-        newErrors.email = 'Please enter a valid email address.'
-        valid = false
-      }
-    }
-
-    if (!form.phone.trim()) {
-      newErrors.phone = 'Phone number is required.'
-      valid = false
-    } else {
-      const digitsOnly = form.phone
-        .split('')
-        .filter((char) => char >= '0' && char <= '9')
-        .join('')
-      const invalidPhone =
-        digitsOnly.length !== 10 ||
-        digitsOnly[0] < '6' ||
-        digitsOnly[0] > '9'
-
-      if (invalidPhone) {
-        newErrors.phone = 'Enter a valid 10-digit Indian mobile number.'
-        valid = false
-      }
-    }
-
-    setErrors(newErrors)
-    return valid
-  }
-
   function handleChange(e) {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
-    // Clear field error on change
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }))
-    if (apiError) setApiError('')
+
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }))
+    }
+
+    if (apiError) {
+      setApiError('')
+    }
   }
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!validate()) return
+
+    const newErrors = validateForm(form)
+    setErrors(newErrors)
+
+    if (newErrors.name || newErrors.email || newErrors.phone) {
+      return
+    }
 
     setLoading(true)
     setApiError('')
@@ -90,8 +93,8 @@ export default function RegistrationForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
-      const data = await res.json()
 
+      const data = await res.json()
       if (data.success) {
         setSuccess(true)
         setForm(initialForm)
@@ -109,44 +112,16 @@ export default function RegistrationForm() {
     return (
       <section id="register" style={sectionStyle}>
         <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
-          <div
-            className="glass-card animate-bounce-in"
-            style={{ padding: '60px 40px' }}
-          >
-            <div style={{ fontSize: 80, marginBottom: 24, animation: 'float 2s ease-in-out infinite' }}><FaRegSmile /></div>
-            <h2
-              style={{
-                fontFamily: 'Nunito, sans-serif',
-                fontWeight: 900,
-                fontSize: '2rem',
-                color: '#fff',
-                marginBottom: 16,
-              }}
-            >
-              You&apos;re Enrolled!
-            </h2>
-            <p style={{ color: '#a5b4fc', lineHeight: 1.8, marginBottom: 32, fontSize: '1.05rem' }}>
-               Welcome to the AI & Robotics Summer Workshop! Our team will
-              reach out to you within 24 hours with your onboarding details.
-            </p>
-            <div
-              style={{
-                background: 'rgba(16,185,129,0.1)',
-                border: '1px solid rgba(16,185,129,0.3)',
-                borderRadius: 12,
-                padding: '16px 24px',
-                marginBottom: 32,
-                color: '#6ee7b7',
-                fontWeight: 700,
-              }}
-            >
-              Confirmation sent to your email
+          <div className="glass-card animate-bounce-in" style={{ padding: '60px 40px' }}>
+            <div style={{ fontSize: 80, marginBottom: 24, animation: 'float 2s ease-in-out infinite' }}>
+              <FaRegSmile />
             </div>
-            <button
-              onClick={() => setSuccess(false)}
-              className="btn-primary"
-              style={{ animation: 'none' }}
-            >
+            <h2 style={successHeadingStyle}>You're Enrolled!</h2>
+            <p style={successTextStyle}>
+              Welcome to the AI & Robotics Summer Workshop! Our team will reach out to you within 24 hours with your onboarding details.
+            </p>
+            <div style={successBannerStyle}>Confirmation sent to your email</div>
+            <button onClick={() => setSuccess(false)} className="btn-primary" style={{ animation: 'none' }}>
               <span>Register Another Student</span>
             </button>
           </div>
@@ -157,64 +132,33 @@ export default function RegistrationForm() {
 
   return (
     <section id="register" style={sectionStyle}>
-      {/* Blobs */}
-      <div style={{ position:'absolute', top:'20%', left:'-10%', width:300, height:300, borderRadius:'50%', background:'#7C3AED', opacity:0.08, filter:'blur(80px)', pointerEvents:'none' }} />
-      <div style={{ position:'absolute', bottom:'10%', right:'-5%', width:250, height:250, borderRadius:'50%', background:'#06B6D4', opacity:0.08, filter:'blur(60px)', pointerEvents:'none' }} />
+      <div style={blobStyleTop} />
+      <div style={blobStyleBottom} />
 
       <div style={{ maxWidth: 640, margin: '0 auto', position: 'relative' }}>
-        {/* Header */}
         <p style={tagStyle}>Limited Seats Available</p>
         <h2 className="section-title" style={{ color: '#fff' }}>
-          Register Now 
+          Register Now
         </h2>
         <p className="section-subtitle">
-          Secure your child&apos;s spot in the most exciting workshop of the summer
+          Secure your child's spot in the most exciting workshop of the summer
         </p>
 
-        <div
-          className="glass-card"
-          style={{ padding: '48px 40px' }}
-        >
-          <div
-            style={{
-              background: 'linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.2))',
-              border: '1px solid rgba(124,58,237,0.4)',
-              borderRadius: 14,
-              padding: '18px 24px',
-              marginBottom: 36,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 12,
-            }}
-          >
+        <div className="glass-card" style={{ padding: '48px 40px' }}>
+          <div style={feeCardStyle}>
             <div>
-              <p style={{ color: '#a78bfa', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Workshop Fee</p>
-              <p style={{ color: '#fff', fontSize: '1.8rem', fontWeight: 900, fontFamily: 'Nunito' }}>₹2,999</p>
+              <p style={feeLabelStyle}>Workshop Fee</p>
+              <p style={feeValueStyle}>₹2,999</p>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <p style={{ color: '#6ee7b7', fontSize: '0.85rem', fontWeight: 700 }}><FaRocket /> Starts 15 July 2026</p>
-              <p style={{ color: '#a5b4fc', fontSize: '0.8rem' }}>4 Weeks · Online · Ages 8–14</p>
+              <p style={feeInfoStyle}>
+                <FaRocket /> Starts 15 July 2026
+              </p>
+              <p style={feeSubStyle}>4 Weeks · Online · Ages 8–14</p>
             </div>
           </div>
 
-          {apiError && (
-            <div
-              style={{
-                background: 'rgba(239,68,68,0.1)',
-                border: '1px solid rgba(239,68,68,0.35)',
-                borderRadius: 10,
-                padding: '14px 20px',
-                marginBottom: 24,
-                color: '#fca5a5',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-              }}
-            >
-              {apiError}
-            </div>
-          )}
+          {apiError && <div style={errorBoxStyle}>{apiError}</div>}
 
           <form onSubmit={handleSubmit} noValidate>
             <Field
@@ -260,17 +204,7 @@ export default function RegistrationForm() {
               type="submit"
               disabled={loading}
               className="btn-primary"
-              style={{
-                width: '100%',
-                marginTop: 8,
-                opacity: loading ? 0.7 : 1,
-                cursor: loading ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 12,
-                animation: loading ? 'none' : undefined,
-              }}
+              style={submitButtonStyle}
               aria-busy={loading}
             >
               {loading ? (
@@ -279,13 +213,13 @@ export default function RegistrationForm() {
                   <span>Submitting...</span>
                 </>
               ) : (
-                <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><FaGraduationCap /> Submit Enquiry</span>
+                <span style={submitButtonTextStyle}>
+                  <FaGraduationCap /> Submit Enquiry
+                </span>
               )}
             </button>
 
-            <p style={{ color: '#6b7280', fontSize: '0.8rem', textAlign: 'center', marginTop: 16 }}>
-              Your information is safe and will never be shared.
-            </p>
+            <p style={footerNoteStyle}>Your information is safe and will never be shared.</p>
           </form>
         </div>
       </div>
@@ -294,35 +228,16 @@ export default function RegistrationForm() {
 }
 
 function Field({ id, label, name, type, placeholder, icon, value, error, onChange, autoComplete }) {
+  const Icon = icon
+
   return (
     <div style={{ marginBottom: 24 }}>
-      <label
-        htmlFor={id}
-        style={{
-          display: 'block',
-          color: '#c4b5fd',
-          fontWeight: 700,
-          fontSize: '0.9rem',
-          marginBottom: 8,
-        }}
-      >
+      <label htmlFor={id} style={fieldLabelStyle}>
         {label}
       </label>
       <div style={{ position: 'relative' }}>
-        <span
-          style={{
-            position: 'absolute',
-            left: 16,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            fontSize: '1.1rem',
-            pointerEvents: 'none',
-          }}
-        >
-          {(() => {
-            const Icon = icon
-            return <Icon size={16} color="#a78bfa" />
-          })()}
+        <span style={fieldIconStyle}>
+          <Icon size={16} color="#a78bfa" />
         </span>
         <input
           id={id}
@@ -358,19 +273,7 @@ function Field({ id, label, name, type, placeholder, icon, value, error, onChang
         />
       </div>
       {error && (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          style={{
-            color: '#fca5a5',
-            fontSize: '0.82rem',
-            marginTop: 6,
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-          }}
-        >
+        <p id={`${id}-error`} role="alert" style={fieldErrorStyle}>
           {error}
         </p>
       )}
@@ -379,19 +282,7 @@ function Field({ id, label, name, type, placeholder, icon, value, error, onChang
 }
 
 function Spinner() {
-  return (
-    <span
-      style={{
-        width: 20,
-        height: 20,
-        border: '3px solid rgba(255,255,255,0.3)',
-        borderTop: '3px solid #fff',
-        borderRadius: '50%',
-        display: 'inline-block',
-        animation: 'spin-slow 0.8s linear infinite',
-      }}
-    />
-  )
+  return <span style={spinnerStyle} />
 }
 
 const sectionStyle = {
@@ -409,4 +300,166 @@ const tagStyle = {
   letterSpacing: '0.12em',
   textTransform: 'uppercase',
   marginBottom: 12,
+}
+
+const successHeadingStyle = {
+  fontFamily: 'Nunito, sans-serif',
+  fontWeight: 900,
+  fontSize: '2rem',
+  color: '#fff',
+  marginBottom: 16,
+}
+
+const successTextStyle = {
+  color: '#a5b4fc',
+  lineHeight: 1.8,
+  marginBottom: 32,
+  fontSize: '1.05rem',
+}
+
+const successBannerStyle = {
+  background: 'rgba(16,185,129,0.1)',
+  border: '1px solid rgba(16,185,129,0.3)',
+  borderRadius: 12,
+  padding: '16px 24px',
+  marginBottom: 32,
+  color: '#6ee7b7',
+  fontWeight: 700,
+}
+
+const blobStyleTop = {
+  position: 'absolute',
+  top: '20%',
+  left: '-10%',
+  width: 300,
+  height: 300,
+  borderRadius: '50%',
+  background: '#7C3AED',
+  opacity: 0.08,
+  filter: 'blur(80px)',
+  pointerEvents: 'none',
+}
+
+const blobStyleBottom = {
+  position: 'absolute',
+  bottom: '10%',
+  right: '-5%',
+  width: 250,
+  height: 250,
+  borderRadius: '50%',
+  background: '#06B6D4',
+  opacity: 0.08,
+  filter: 'blur(60px)',
+  pointerEvents: 'none',
+}
+
+const feeCardStyle = {
+  background: 'linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.2))',
+  border: '1px solid rgba(124,58,237,0.4)',
+  borderRadius: 14,
+  padding: '18px 24px',
+  marginBottom: 36,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: 12,
+}
+
+const feeLabelStyle = {
+  color: '#a78bfa',
+  fontSize: '0.8rem',
+  fontWeight: 700,
+  textTransform: 'uppercase',
+  letterSpacing: '0.08em',
+}
+
+const feeValueStyle = {
+  color: '#fff',
+  fontSize: '1.8rem',
+  fontWeight: 900,
+  fontFamily: 'Nunito',
+}
+
+const feeInfoStyle = {
+  color: '#6ee7b7',
+  fontSize: '0.85rem',
+  fontWeight: 700,
+}
+
+const feeSubStyle = {
+  color: '#a5b4fc',
+  fontSize: '0.8rem',
+}
+
+const errorBoxStyle = {
+  background: 'rgba(239,68,68,0.1)',
+  border: '1px solid rgba(239,68,68,0.35)',
+  borderRadius: 10,
+  padding: '14px 20px',
+  marginBottom: 24,
+  color: '#fca5a5',
+  fontWeight: 600,
+  fontSize: '0.9rem',
+}
+
+const submitButtonStyle = {
+  width: '100%',
+  marginTop: 8,
+  opacity: 1,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 12,
+}
+
+const submitButtonTextStyle = {
+  display: 'inline-flex',
+  gap: 8,
+  alignItems: 'center',
+}
+
+const footerNoteStyle = {
+  color: '#6b7280',
+  fontSize: '0.8rem',
+  textAlign: 'center',
+  marginTop: 16,
+}
+
+const fieldLabelStyle = {
+  display: 'block',
+  color: '#c4b5fd',
+  fontWeight: 700,
+  fontSize: '0.9rem',
+  marginBottom: 8,
+}
+
+const fieldIconStyle = {
+  position: 'absolute',
+  left: 16,
+  top: '50%',
+  transform: 'translateY(-50%)',
+  fontSize: '1.1rem',
+  pointerEvents: 'none',
+}
+
+const fieldErrorStyle = {
+  color: '#fca5a5',
+  fontSize: '0.82rem',
+  marginTop: 6,
+  fontWeight: 600,
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+}
+
+const spinnerStyle = {
+  width: 20,
+  height: 20,
+  border: '3px solid rgba(255,255,255,0.3)',
+  borderTop: '3px solid #fff',
+  borderRadius: '50%',
+  display: 'inline-block',
+  animation: 'spin-slow 0.8s linear infinite',
 }
